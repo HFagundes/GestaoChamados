@@ -5,9 +5,9 @@
 
     string Badge(string situacao) => (situacao ?? "").ToLower() switch
     {
-        "aberto" => "bg-warning text-dark",
-        "em andamento" => "bg-info text-dark",
-        "fechado" => "bg-success",
+        "Aberto" => "bg-warning text-dark",
+        "Em Andamento" => "bg-info text-dark",
+        "Encerrado" => "bg-success",
         _ => "bg-secondary"
     };
 }
@@ -63,7 +63,7 @@
                                 <a class="btn btn-sm btn-outline-primary"
                                    asp-controller="FuncionarioChamados" asp-action="Ver" asp-route-id="@c.Id">Ver</a>
 
-                                @if (c.Situacao.Equals("aberto", StringComparison.OrdinalIgnoreCase))
+                                @if (c.Situacao.Equals("Aberto", StringComparison.OrdinalIgnoreCase))
                                 {
                                     <form asp-controller="FuncionarioChamados" asp-action="Abrir" asp-route-id="@c.Id" method="post">
                                         @Html.AntiForgeryToken()
@@ -71,7 +71,7 @@
                                     </form>
                                 }
 
-                                @if (!c.Situacao.Equals("fechado", StringComparison.OrdinalIgnoreCase))
+                                @if (!c.Situacao.Equals("Encerrado", StringComparison.OrdinalIgnoreCase))
                                 {
                                     <form asp-controller="FuncionarioChamados" asp-action="Finalizar" asp-route-id="@c.Id" method="post">
                                         @Html.AntiForgeryToken()

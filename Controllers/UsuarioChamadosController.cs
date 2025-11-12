@@ -7,24 +7,22 @@ using Npgsql;
 
 namespace GestaoChamados.Web.Controllers
 {
-    // Todas as rotas sob /Usuario/...
     [Authorize(Roles = "usuario")]
     [Route("Usuario")]
     public class UsuarioChamadosController : Controller
     {
-        private readonly ChamadoRepository _repoChamados;
+        private readonly ChamadoRepository _repo;
         private readonly ChatRepository _chat;
         private readonly IWebHostEnvironment _env;
 
-        public UsuarioChamadosController(
-            ChamadoRepository repoChamados,
-            ChatRepository chat,
-            IWebHostEnvironment env)
+        public UsuarioChamadosController(ChamadoRepository repo, ChatRepository chat, IWebHostEnvironment env)
         {
-            _repoChamados = repoChamados;
+            _repo = repo;
             _chat = chat;
             _env = env;
         }
+
+        // ====== PÁGINAS PRINCIPAIS ======
 
         // GET /Usuario/CriarChamado
         [HttpGet("CriarChamado")]
@@ -41,16 +39,13 @@ namespace GestaoChamados.Web.Controllers
 
             string? caminhoRelativo = null;
 
-            // Upload opcional de imagem
             if (vm.Anexo is { Length: > 0 })
             {
-                // valida tipo
                 if (!vm.Anexo.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
                 {
                     ModelState.AddModelError(nameof(vm.Anexo), "Anexe apenas imagens.");
                     return View("~/Views/Usuario/CriarChamado.cshtml", vm);
                 }
-                // valida tamanho (5MB)
                 if (vm.Anexo.Length > 5 * 1024 * 1024)
                 {
                     ModelState.AddModelError(nameof(vm.Anexo), "Arquivo muito grande (máx. 5MB).");
@@ -70,22 +65,17 @@ namespace GestaoChamados.Web.Controllers
                 caminhoRelativo = $"/uploads/{fileName}";
             }
 
-            // dados do usuário logado
             var usuario = User.Identity?.Name ?? "desconhecido";
-            var idUsuario = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? usuario;
-
-            // normaliza "Média"
-            var urg = string.Equals(vm.Urgencia, "Média", StringComparison.OrdinalIgnoreCase)
-                ? "Média"
-                : vm.Urgencia!;
+            var idUsuario = usuario;
+            var urg = string.Equals(vm.Urgencia, "Média", StringComparison.OrdinalIgnoreCase) ? "Média" : vm.Urgencia!;
 
             try
             {
-                int id = await _repoChamados.CriarAsync(
+                int id = await _repo.CriarAsync(
                     assunto: vm.Assunto!,
                     descricao: vm.Descricao!,
                     urgencia: urg,
-                    situacao: "Aberto", // padrão do módulo do usuário
+                    situacao: "Aberto",
                     id_usuario: idUsuario,
                     nome: vm.Nome!,
                     email: vm.Email!,
@@ -118,9 +108,8 @@ namespace GestaoChamados.Web.Controllers
         [HttpGet("MeusChamados")]
         public async Task<IActionResult> MeusChamados([FromQuery] string? status)
         {
-            var idUsuario = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? (User.Identity?.Name ?? "");
+            var idUsuario = User.Identity?.Name ?? "";
 
-            // mapeia filtro textual → situação gravada
             string? filtro = status?.Trim().ToLower() switch
             {
                 "abertos" => "Aberto",
@@ -129,34 +118,34 @@ namespace GestaoChamados.Web.Controllers
                 _ => null
             };
 
-            var itens = await _repoChamados.ListarPorUsuarioAsync(idUsuario, filtro);
+            var itens = await _repo.ListarPorUsuarioAsync(idUsuario, filtro);
             ViewBag.StatusSelecionado = status ?? "Todos";
             return View("~/Views/Usuario/MeusChamados.cshtml", itens);
         }
 
-        // GET /Usuario/Ver/123
+        // GET /Usuario/Ver/{id}
         [HttpGet("Ver/{id:int}")]
         public async Task<IActionResult> Ver(int id)
         {
-            var idUsuario = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? (User.Identity?.Name ?? "");
-            var chamado = await _repoChamados.ObterAsync(id, idUsuario); // só se for dono
-            if (chamado is null)
+            var idUsuario = User.Identity?.Name ?? "";
+            var c = await _repo.ObterAsync(id, idUsuario); // mantém segurança na tela de VER
+            if (c is null)
             {
                 TempData["Erro"] = "Chamado não encontrado.";
                 return RedirectToAction(nameof(MeusChamados));
             }
-            return View("~/Views/Usuario/VerChamado.cshtml", chamado);
+            return View("~/Views/Usuario/VerChamado.cshtml", c);
         }
 
-        // POST /Usuario/Excluir/123
+        // POST /Usuario/Excluir/{id}
         [HttpPost("Excluir/{id:int}")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Excluir(int id)
         {
-            var idUsuario = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? (User.Identity?.Name ?? "");
+            var idUsuario = User.Identity?.Name ?? "";
             try
             {
-                var linhas = await _repoChamados.ExcluirAsync(id, idUsuario);
+                var linhas = await _repo.ExcluirAsync(id, idUsuario);
                 TempData[linhas > 0 ? "Sucesso" : "Erro"] =
                     linhas > 0 ? $"Chamado #{id} excluído." : "Chamado não encontrado ou sem permissão.";
             }
@@ -171,18 +160,10 @@ namespace GestaoChamados.Web.Controllers
             return RedirectToAction(nameof(MeusChamados));
         }
 
-        // ===================== CHAT (Usuário) =====================
 
-        // GET /Usuario/Chat/Mensagens?chamadoId=123&desde=2025-01-01T12:34:56Z
         [HttpGet("Chat/Mensagens")]
         public async Task<IActionResult> Mensagens([FromQuery] int chamadoId, [FromQuery] DateTime? desde)
         {
-            var idUsuario = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? (User.Identity?.Name ?? "");
-
-            // Garante que o chamado pertence ao usuário
-            var dono = await _repoChamados.ObterAsync(chamadoId, idUsuario);
-            if (dono is null) return Forbid();
-
             var msgs = await _chat.ListarAsync(chamadoId, desde, 200);
             return Json(msgs);
         }
@@ -195,14 +176,17 @@ namespace GestaoChamados.Web.Controllers
             if (string.IsNullOrWhiteSpace(mensagem))
                 return BadRequest("Mensagem vazia.");
 
-            var idUsuario = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? (User.Identity?.Name ?? "");
+            var userId = User.Identity?.Name ?? "usuario";
+            var id = await _chat.EnviarAsync(chamadoId, "usuario", userId, mensagem);
 
-            // Garante que o chamado pertence ao usuário
-            var dono = await _repoChamados.ObterAsync(chamadoId, idUsuario);
-            if (dono is null) return Forbid();
+            // Se o JS não interceptar (submit normal), redireciona de volta
+            var isAjax = string.Equals(Request.Headers["X-Requested-With"], "XMLHttpRequest",
+                                       StringComparison.OrdinalIgnoreCase);
+            if (!isAjax)
+                return RedirectToAction("Ver", new { id = chamadoId });
 
-            await _chat.EnviarAsync(chamadoId, "usuario", idUsuario, mensagem);
-            return Ok();
+            return Ok(new { ok = true, id });
         }
+
     }
 }

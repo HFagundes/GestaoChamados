@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using GestaoChamados.Web.Services;
 using System.Net.Http.Headers;
 using GestaoChamados.Web.Services;
-using GestaoChamados.Web.Services;
 
 
 

@@ -1,6 +1,7 @@
+using GestaoChamados.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using GestaoChamados.Web.Services;
+using System;
 using System.Security.Claims;
 
 namespace GestaoChamados.Web.Controllers
@@ -76,6 +77,8 @@ namespace GestaoChamados.Web.Controllers
             return RedirectToAction(nameof(Ver), new { id });
         }
 
+
+        // GET /Funcionario/Chat/Mensagens?chamadoId=123&desde=...
         [HttpGet("Chat/Mensagens")]
         public async Task<IActionResult> Mensagens([FromQuery] int chamadoId, [FromQuery] DateTime? desde)
         {
@@ -83,7 +86,7 @@ namespace GestaoChamados.Web.Controllers
             return Json(msgs);
         }
 
-        // POST /Chat/Enviar
+        // POST /Funcionario/Chat/Enviar
         [HttpPost("Chat/Enviar")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Enviar([FromForm] int chamadoId, [FromForm] string mensagem)
@@ -91,21 +94,16 @@ namespace GestaoChamados.Web.Controllers
             if (string.IsNullOrWhiteSpace(mensagem))
                 return BadRequest("Mensagem vazia.");
 
-            var userId = User.Identity?.Name ?? "user";
+            var funId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.Identity?.Name ?? "funcionario";
+            var id = await _chat.EnviarAsync(chamadoId, "funcionario", funId, mensagem);
 
-            await _chat.EnviarAsync(chamadoId, "usuario", userId, mensagem);
+            var isAjax = string.Equals(Request.Headers["X-Requested-With"], "XMLHttpRequest",
+                                       StringComparison.OrdinalIgnoreCase);
+            if (!isAjax)
+                return RedirectToAction("Ver", new { id = chamadoId });
 
-            // Detecta se é requisição AJAX
-            var isAjax = string.Equals(
-                Request.Headers["X-Requested-With"],
-                "XMLHttpRequest",
-                StringComparison.OrdinalIgnoreCase
-            );
-
-            if (isAjax)
-                return Ok(new { ok = true });
-
-            return RedirectToAction("Ver", new { id = chamadoId });
+            return Ok(new { ok = true, id });
         }
+
     }
 }

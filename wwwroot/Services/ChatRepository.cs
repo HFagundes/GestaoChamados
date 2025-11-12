@@ -6,49 +6,43 @@ namespace GestaoChamados.Web.Services
     public record ChatMsg(
         long Id,
         int ChamadoId,
-        string? IdFuncionario,
+        string RemetenteTipo,
+        string? RemetenteId,
         string Mensagem,
-        DateTime DataAcao
+        DateTime CriadoEm
     );
 
     public class ChatRepository
     {
         private readonly string _connStr;
+        public ChatRepository(string connStr) => _connStr = connStr;
 
-        public ChatRepository(string connStr)
-        {
-            _connStr = connStr;
-        }
-
-        // Lista o histórico de mensagens do chamado
         public async Task<IEnumerable<ChatMsg>> ListarAsync(int chamadoId, DateTime? desde = null, int limit = 200)
         {
-            var filtroTempo = desde.HasValue ? "AND data_acao > @desde" : "";
+            var filtroTempo = desde.HasValue ? "AND criado_em > @desde" : "";
             var sql = $@"
-SELECT 
-    id,
-    id_funcionario AS IdFuncionario,
-    data_acao AS Data
-    @chamadoId AS ChamadoId
-FROM historico_chamados
-WHERE id = @chamadoId {filtroTempo}
-ORDER BY data_acao ASC
+SELECT id,
+       chamado_id     AS ChamadoId,
+       remetente_tipo AS RemetenteTipo,
+       remetente_id   AS RemetenteId,
+       mensagem,
+       criado_em      AS CriadoEm
+FROM chat_mensagens
+WHERE chamado_id = @chamadoId {filtroTempo}
+ORDER BY criado_em ASC
 LIMIT @limit;";
-
             await using var conn = new NpgsqlConnection(_connStr);
             return await conn.QueryAsync<ChatMsg>(sql, new { chamadoId, desde, limit });
         }
 
-        // Insere nova mensagem no histórico
-        public async Task<long> EnviarAsync(int chamadoId, string remetenteTipo, string? idFuncionario, string mensagem)
+        public async Task<long> EnviarAsync(int chamadoId, string remetenteTipo, string? remetenteId, string mensagem)
         {
             const string sql = @"
-INSERT INTO historico_chamados (id_funcionario, mensagem, data_acao)
-VALUES (@idFuncionario, @mensagem, NOW())
+INSERT INTO chat_mensagens (chamado_id, remetente_tipo, remetente_id, mensagem, criado_em)
+VALUES (@chamadoId, @remetenteTipo, @remetenteId, @mensagem, NOW())
 RETURNING id;";
-
             await using var conn = new NpgsqlConnection(_connStr);
-            return await conn.ExecuteScalarAsync<long>(sql, new { idFuncionario, mensagem });
+            return await conn.ExecuteScalarAsync<long>(sql, new { chamadoId, remetenteTipo, remetenteId, mensagem });
         }
     }
 }
