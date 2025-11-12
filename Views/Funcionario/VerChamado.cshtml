@@ -1,4 +1,4 @@
-﻿@model GestaoChamados.Web.Services.ChamadoDetalhe
+﻿@model GestaoChamados.Web.Services.FuncChamadoDetalhe
 @{
     Layout = "_LayoutFuncionario";
     ViewData["Title"] = $"Chamado #{Model.Id}";
@@ -102,9 +102,13 @@
           const $box = document.getElementById('chatMensagens');
           const $form = document.getElementById('chatForm');
           const $txt  = document.getElementById('chatTexto');
-          const chId = document.getElementById('chId').value;
+          const chId  = document.getElementById('chId').value;
 
-          let lastTs = null; // ISO string do último horário carregado
+          let lastTs = null; // ISO string da última msg renderizada
+
+          const escapeHtml = (s) => s.replace(/[&<>"']/g, c =>
+            ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c])
+          );
 
           const render = (msgs) => {
             msgs.forEach(m => {
@@ -118,10 +122,6 @@
             });
             $box.scrollTop = $box.scrollHeight;
           };
-
-          const escapeHtml = (s) => s.replace(/[&<>"']/g, c =>
-            ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c])
-          );
 
           const carregar = async () => {
             const url = new URL(window.location.origin + '/Funcionario/Chat/Mensagens');
@@ -144,7 +144,11 @@
             ev.preventDefault();
             const txt = $txt.value.trim();
             if (!txt) return;
-            const fd = new FormData($form);
+
+            // pega o token antifalsificação do form
+            const tokenInput = $form.querySelector('input[name="__RequestVerificationToken"]');
+            const fd = new FormData();
+            fd.set('__RequestVerificationToken', tokenInput?.value ?? '');
             fd.set('chamadoId', chId);
             fd.set('mensagem', txt);
 

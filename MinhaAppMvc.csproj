@@ -8,10 +8,14 @@
 
   <ItemGroup>
     <Content Remove="wwwroot\Services\ChamadoRepository.cs" />
+    <Content Remove="wwwroot\Services\ChatRepository.cs" />
+    <Content Remove="wwwroot\Services\FuncionarioChamadoRepository.cs" />
     <Content Remove="wwwroot\Services\OllamaAiService.cs" />
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="wwwroot\Services\ChatRepository.cs" />
+    <Compile Include="wwwroot\Services\FuncionarioChamadoRepository.cs" />
     <Compile Include="wwwroot\Services\ChamadoRepository.cs" />
     <Compile Include="wwwroot\Services\OllamaAiService.cs" />
     <Compile Include="wwwroot\Services\OllamaClient.cs" />

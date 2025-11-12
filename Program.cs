@@ -5,6 +5,9 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using GestaoChamados.Web.Services;
 using System.Net.Http.Headers;
 using GestaoChamados.Web.Services;
+using GestaoChamados.Web.Services;
+
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,10 +30,22 @@ builder.Services.AddSingleton<ChamadoRepository>(
     _ => new ChamadoRepository(builder.Configuration.GetConnectionString("Default")!)
 );
 
+builder.Services.AddSingleton<ChatRepository>(
+    _ => new ChatRepository(builder.Configuration.GetConnectionString("Default")!)
+);
 
 // Repo de usuários
 builder.Services.AddSingleton<UserRepository>(
     _ => new UserRepository(builder.Configuration.GetConnectionString("Default")!)
+);
+
+builder.Services.AddSingleton<FuncionarioChamadoRepository>(
+    _ => new FuncionarioChamadoRepository(builder.Configuration.GetConnectionString("Default")!)
+);
+
+
+builder.Services.AddSingleton<ChatRepository>(
+    _ => new ChatRepository(builder.Configuration.GetConnectionString("Default")!)
 );
 
 builder.Services.AddHttpClient<OllamaClient>((sp, http) =>

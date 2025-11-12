@@ -34,17 +34,8 @@ VALUES
 (@assunto, @descricao, @urgencia, @situacao, NOW(), @id_usuario, @nome, @email, @usuario, @anexo_caminho)
 RETURNING id;";
             await using var conn = new NpgsqlConnection(_connStr);
-            return await conn.ExecuteScalarAsync<int>(sql, new
-            {
-                assunto,
-                descricao,
-                urgencia,
-                situacao,
-                id_usuario,
-                nome,
-                email,
-                usuario,
-                anexo_caminho
+            return await conn.ExecuteScalarAsync<int>(sql, new {
+                assunto, descricao, urgencia, situacao, id_usuario, nome, email, usuario, anexo_caminho
             });
         }
 
