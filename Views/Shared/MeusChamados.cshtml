@@ -1,0 +1,15 @@
+﻿@{
+    Layout = "_LayoutUsuario";
+    ViewData["Title"] = "Meus Chamados";
+}
+
+<div class="container-fluid">
+    <h1 class="h4 mb-3">Meus Chamados</h1>
+
+    @if (TempData["Sucesso"] is string ok && !string.IsNullOrWhiteSpace(ok))
+    {
+        <div class="alert alert-success">@ok</div>
+    }
+
+    <p class="text-muted">Em breve: listagem dos seus chamados.</p>
+</div>

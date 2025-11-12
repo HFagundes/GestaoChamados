@@ -1,0 +1,78 @@
+﻿@model GestaoChamados.Web.Models.CriarChamadoViewModel
+@{
+    Layout = "_LayoutUsuario";
+    ViewData["Title"] = "Criar Chamado";
+}
+
+<div class="container-fluid">
+    <h1 class="h4 mb-3">Criar Chamado</h1>
+
+    <div class="row">
+        <div class="col-12 col-lg-10 col-xl-8">
+            <form asp-action="CriarChamado" asp-controller="UsuarioChamados" method="post" enctype="multipart/form-data" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="All" class="text-danger mb-2"></div>
+
+                <div class="mb-3">
+                    <label class="form-label">Nome</label>
+                    <input asp-for="Nome" class="form-control" />
+                    <span class="text-danger" asp-validation-for="Nome"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">E-mail</label>
+                    <input asp-for="Email" class="form-control" />
+                    <span class="text-danger" asp-validation-for="Email"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Urgência</label>
+                    <select asp-for="Urgencia" class="form-select">
+                        <option value="">Selecione...</option>
+                        <option>Simples</option>
+                        <option>Média</option>
+                        <option>Urgente</option>
+                    </select>
+                    <span class="text-danger" asp-validation-for="Urgencia"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Assunto (máx. 150)</label>
+                    <input asp-for="Assunto" class="form-control" maxlength="150" />
+                    <span class="text-danger" asp-validation-for="Assunto"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descrição</label>
+                    <textarea asp-for="Descricao" class="form-control" rows="6" placeholder="Descreva o problema com detalhes..."></textarea>
+                    <span class="text-danger" asp-validation-for="Descricao"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Anexo (imagem)</label>
+                    <input asp-for="Anexo" type="file" class="form-control" accept="image/*" />
+                    <div class="form-text">Opcional. Apenas imagens, até 5MB.</div>
+                    <span class="text-danger" asp-validation-for="Anexo"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-dark">Salvar Chamado</button>
+                    <a asp-action="MeusChamados" asp-controller="UsuarioChamados" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+
+            @if (TempData["Sucesso"] is string ok && !string.IsNullOrWhiteSpace(ok))
+            {
+                <div class="alert alert-success mt-3">@ok</div>
+            }
+            @if (TempData["Erro"] is string err && !string.IsNullOrWhiteSpace(err))
+            {
+                <div class="alert alert-danger mt-3">@err</div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,48 @@
+/* ocupa a tela inteira */
+html, body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    background: #000; /* fundo preto */
+    color: #fff; /* texto claro (opcional) */
+}
+
+.fullscreen {
+    min-height: 100vh;
+    width: 100vw;
+    background: #000; /* garante preto mesmo se o container tiver classe do Bootstrap */
+}
+
+/* wrapper da imagem */
+.hero-wrap {
+    height: 100%;
+}
+
+/* imagem de fundo com DESFOQUE menor */
+.login-hero {
+    position: absolute;
+    inset: 0;
+    background-image: url('/img/montanha.png'); /* ajuste a extensão se for .jpg */
+    background-size: cover;
+    background-position: center;
+    /* desfoque reduzido e leve zoom pra evitar bordas do blur */
+    filter: blur(0.4px);
+    transform: scale(1.03);
+}
+
+.login-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 80% at 70% 30%, rgba(0,0,0,0.45), rgba(0,0,0,0) 70%);
+    pointer-events: none;
+}
+
+/* opcional: em telas muito baixas, reduz ainda mais o blur/zoom */
+@media (max-height: 650px) {
+    .login-hero {
+        transform: scale(1.02);
+        filter: blur(1px);
+    }
+}

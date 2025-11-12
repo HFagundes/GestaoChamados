@@ -1,0 +1,92 @@
+﻿@model IEnumerable<GestaoChamados.Web.Services.ChamadoRow>
+@{
+    Layout = "_LayoutUsuario";
+    ViewData["Title"] = "Meus Chamados";
+    string sel = (ViewBag.StatusSelecionado as string ?? "Todos").ToString();
+    string BtnClass(string s) => sel.Equals(s, StringComparison.OrdinalIgnoreCase) ? "btn btn-dark" : "btn btn-outline-dark";
+    string Link(string s) => Url.Action("MeusChamados", "UsuarioChamados", new { status = s == "Todos" ? null : s })!;
+    string Badge(string situacao) => situacao.ToLower() switch
+    {
+        "aberto" => "bg-warning text-dark",
+        "em andamento" => "bg-info text-dark",
+        "fechado" => "bg-success",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="container-fluid">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h1 class="h4 m-0">Meus Chamados</h1>
+        <div class="btn-group">
+            <a class="@BtnClass("Todos")" href="@Link("Todos")">Todos</a>
+            <a class="@BtnClass("Abertos")" href="@Link("Abertos")">Abertos</a>
+            <a class="@BtnClass("EmAndamento")" href="@Link("EmAndamento")">Em andamento</a>
+            <a class="@BtnClass("Fechados")" href="@Link("Fechados")">Fechados</a>
+        </div>
+    </div>
+
+    @if (TempData["Sucesso"] is string ok && !string.IsNullOrWhiteSpace(ok))
+    {
+        <div class="alert alert-success">@ok</div>
+    }
+    @if (TempData["Erro"] is string err && !string.IsNullOrWhiteSpace(err))
+    {
+        <div class="alert alert-danger">@err</div>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 80px;">#</th>
+                    <th>Nome</th>
+                    <th style="width: 120px;">Urgência</th>
+                    <th>Assunto</th>
+                    <th>Descrição</th>
+                    <th style="width: 140px;">Situação</th>
+                    <th style="width: 160px;">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var c in Model)
+                    {
+                        <tr>
+                            <td>@c.Id</td>
+                            <td>@c.Nome</td>
+                            <td><span class="badge text-bg-secondary">@c.Urgencia</span></td>
+                            <td>@c.Assunto</td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(c.Descricao) && c.Descricao.Length > 120)
+                                {
+                                    @($"{c.Descricao.Substring(0, 120)}...")
+                                }
+                                else
+                                {
+
+                                    @c.Descricao
+                                }
+                            </td>
+                            <td><span class="badge @Badge(c.Situacao)">@c.Situacao</span></td>
+                            <td class="d-flex gap-2">
+                                <a class="btn btn-sm btn-outline-primary"
+                                   asp-action="Ver" asp-controller="UsuarioChamados" asp-route-id="@c.Id">Ver</a>
+
+                                <form asp-action="Excluir" asp-controller="UsuarioChamados" asp-route-id="@c.Id" method="post"
+                                      onsubmit="return confirm('Tem certeza que deseja excluir o chamado #@c.Id?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Nenhum chamado encontrado.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

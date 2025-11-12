@@ -1,0 +1,56 @@
+﻿@model GestaoChamados.Web.Services.ChamadoDetalhe
+@{
+    Layout = "_LayoutUsuario";
+    ViewData["Title"] = "Detalhes do Chamado";
+    string Badge(string situacao) => situacao.ToLower() switch
+    {
+        "aberto" => "bg-warning text-dark",
+        "em andamento" => "bg-info text-dark",
+        "fechado" => "bg-success",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="container-fluid">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h1 class="h4 m-0">Chamado #@Model.Id</h1>
+        <span class="badge @Badge(Model.Situacao)">@Model.Situacao</span>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-2">@Model.Assunto</h5>
+                    <div class="text-muted mb-3">Criado em @Model.DataCriacao.ToString("dd/MM/yyyy HH:mm")</div>
+                    <pre class="mb-0" style="white-space: pre-wrap; font-family: inherit;">@Model.Descricao</pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted">Solicitante</h6>
+                    <div><strong>Nome:</strong> @Model.Nome</div>
+                    <div><strong>E-mail:</strong> @Model.Email</div>
+                    <div><strong>Usuário:</strong> @Model.Usuario</div>
+                    <hr />
+                    <div><strong>Urgência:</strong> @Model.Urgencia</div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Anexo_Caminho))
+                    {
+                        <hr />
+                        <div class="mb-2"><strong>Anexo:</strong></div>
+                        <img src="@Model.Anexo_Caminho" alt="Anexo" class="img-fluid rounded border" />
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3 d-flex gap-2">
+        <a asp-action="MeusChamados" asp-controller="UsuarioChamados" class="btn btn-outline-secondary">Voltar</a>
+        <a asp-action="CriarChamado" asp-controller="UsuarioChamados" class="btn btn-dark">Novo Chamado</a>
+    </div>
+</div>

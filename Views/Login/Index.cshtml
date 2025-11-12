@@ -1,0 +1,77 @@
+﻿@model GestaoChamados.Web.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center bg-black text-white">
+    <!-- wrapper central com largura máxima -->
+    <div class="w-100" style="max-width: 980px;">
+        <!-- moldura branca pegando as duas colunas -->
+        <div class="row w-100 border border-3 border-white rounded-4 overflow-hidden shadow-sm m-0">
+            <!-- Painel Esquerdo (preto) -->
+            <div class="col-12 col-lg-5 bg-black text-white p-4 p-md-5">
+                <div class="mb-4 text-center">
+                    <h1 class="h4 mb-0">Atende.AI</h1>
+                </div>
+                <h2 class="fw-bold text-center">BEM-VINDO</h2>
+
+                <form method="post" class="mt-4">
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <div class="mb-3">
+                        <input asp-for="Usuario" class="form-control form-control-lg rounded-pill" placeholder="Usuário" />
+                    </div>
+                    <div class="mb-2">
+                        <input asp-for="Senha" type="password" class="form-control form-control-lg rounded-pill" placeholder="Senha" />
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="form-check">
+                            <input asp-for="LembrarMe" class="form-check-input" id="lembrar" />
+                            <label class="form-check-label" for="lembrar">Lembrar-me</label>
+                        </div>
+                        <a class="link-light link-underline-opacity-0" href="#">Esqueceu a senha?</a>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Erro))
+                    {
+                        <div class="alert alert-danger py-2">@Model.Erro</div>
+                    }
+
+                    <button type="submit" class="btn btn-light text-black w-100 py-2 rounded-pill fw-bold">
+                        ENTRAR
+                    </button>
+                </form>
+            </div>
+
+            <!-- Painel Direito (imagem com overlay) -->
+            <div class="col-12 col-lg-7 position-relative p-0 d-none d-lg-block">
+                <div class="login-hero h-100 w-100"></div>
+                <div class="position-absolute top-0 start-0 h-100 w-100 login-overlay"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Styles {
+    <style>
+        .login-hero {
+            background-image: url('/img/montanha.png');
+            background-size: cover;
+            background-position: center;
+            min-height: 380px;
+        }
+
+        .login-overlay {
+            background: radial-gradient(120% 80% at 70% 30%, rgba(0,0,0,0.65), rgba(0,0,0,0) 70%);
+            pointer-events: none;
+        }
+
+        @@media (max-width: 991.98px) {
+            .login-hero, .login-overlay {
+                display: none;
+            }
+        }
+    </style>
+}
+
