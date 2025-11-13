@@ -78,7 +78,6 @@ namespace GestaoChamados.Web.Controllers
         }
 
 
-        // GET /Funcionario/Chat/Mensagens?chamadoId=123&desde=...
         [HttpGet("Chat/Mensagens")]
         public async Task<IActionResult> Mensagens([FromQuery] int chamadoId, [FromQuery] DateTime? desde)
         {
@@ -86,7 +85,6 @@ namespace GestaoChamados.Web.Controllers
             return Json(msgs);
         }
 
-        // POST /Funcionario/Chat/Enviar
         [HttpPost("Chat/Enviar")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Enviar([FromForm] int chamadoId, [FromForm] string mensagem)

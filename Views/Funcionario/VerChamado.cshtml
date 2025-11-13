@@ -11,10 +11,9 @@
         _ => "bg-secondary"
     };
 }
-
 @{
-    var getUrl = Url.Action("Mensagens", "FuncionarioChamados"); // /Funcionario/Chat/Mensagens
-    var postUrl = Url.Action("Enviar", "FuncionarioChamados"); // /Funcionario/Chat/Enviar
+    var getUrl = Url.Action("Mensagens", "FuncionarioChamados");
+    var postUrl = Url.Action("Enviar", "FuncionarioChamados"); 
 }
 
 
@@ -55,7 +54,7 @@
             <div class="card">
                 <div class="card-body">
                     <h5 class="card-title mb-2">@Model.Assunto</h5>
-                    <div class="text-muted mb-3">Criado em @Model.DataCriacao:dd/MM/yyyy HH:mm</div>
+                    <div class="text-muted mb-3">Criado em @Model.DataCriacao</div>
                     <p style="white-space: pre-wrap;" class="mb-0">@Model.Descricao</p>
                 </div>
             </div>
@@ -88,7 +87,6 @@
 
                     <form class="js-chat-form d-flex gap-2 mt-auto"
                           action="@postUrl" method="post">
-                        @* <-- action explícita *@
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="chamadoId" value="@Model.Id" />
 
@@ -163,7 +161,6 @@
                     }
                   };
 
-                  // Enter (JS) além do fallback inline no input
                   txt.addEventListener('keydown', (e) => {
                     if (e.isComposing) return;
                     if (e.key === 'Enter' && !e.shiftKey) {
@@ -184,7 +181,7 @@
                     try {
                       const r = await fetch(POST_URL, {
                         method:'POST',
-                        body: fd, // inclui __RequestVerificationToken
+                        body: fd, 
                         headers:{ 'X-Requested-With':'XMLHttpRequest', 'RequestVerificationToken': token },
                         credentials:'same-origin',
                         cache:'no-store'
@@ -200,7 +197,6 @@
                     }
                   });
 
-                  // primeira carga + polling
                   carregar();
                   setInterval(carregar, 2000);
                 })();

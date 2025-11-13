@@ -7,15 +7,15 @@ namespace GestaoChamados.Web.Controllers
     public class UsuarioController : Controller
     {
         [HttpGet]
-        public IActionResult Index() => View();            // MENU
+        public IActionResult Index() => View();          
 
         [HttpGet]
-        public IActionResult Ajuda() => View();            // AJUDA.AI
+        public IActionResult Ajuda() => View();            
 
         [HttpGet]
-        public IActionResult CriarChamado() => View();     // CRIAR CHAMADO
+        public IActionResult CriarChamado() => View();    
 
         [HttpGet]
-        public IActionResult MeusChamados() => View();     // MEUS CHAMADOS
+        public IActionResult MeusChamados() => View();     
     }
 }

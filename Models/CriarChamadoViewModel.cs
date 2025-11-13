@@ -25,6 +25,6 @@ namespace GestaoChamados.Web.Models
         [Required(ErrorMessage = "Descreva o problema.")]
         public string? Descricao { get; set; }
 
-        public IFormFile? Anexo { get; set; }  // imagem opcional
+        public IFormFile? Anexo { get; set; } 
     }
 }

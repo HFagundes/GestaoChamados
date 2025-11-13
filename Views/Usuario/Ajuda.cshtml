@@ -4,18 +4,14 @@
 }
 
 <div class="chat-page">
-  <!-- Cabeçalho do chat -->
   <div class="chat-header">
     <div class="chat-title">AJUDA.AI</div>
     <div class="chat-status" id="chatStatus" aria-live="polite"></div>
   </div>
 
-  <!-- Área de mensagens -->
   <div class="chat-messages" id="chatMessages" aria-live="polite" aria-relevant="additions">
-    <!-- mensagens aparecem aqui -->
   </div>
 
-  <!-- Input + Enviar -->
   <form class="chat-input" id="chatForm">
     <textarea id="chatText" class="form-control" rows="1" placeholder="Digite sua mensagem..." required></textarea>
     <button type="submit" class="btn btn-dark" id="sendBtn">Enviar</button>
@@ -31,7 +27,7 @@
   const $status = document.getElementById('chatStatus');
 
   const history = [];
-  let greeted = false; // opcional: marca se já teve saudação aceita
+  let greeted = false;
 
   const scrollToBottom = () => { $msgs.scrollTop = $msgs.scrollHeight; };
 
@@ -51,7 +47,6 @@
   const setStatus = (txt) => { $status.textContent = txt || ''; };
   const enable = (on) => { $send.disabled = !on; $text.disabled = !on; if (on) $text.focus(); };
 
-  // Normaliza listas: 1 -  => 1. ; coloca cada item em uma linha; remove quebras extras
   const formatAnswer = (s) => {
     if (!s) return s;
     s = s.replace(/(\d{1,2})\s*[-–]\s+/g, '$1. ');
@@ -62,37 +57,29 @@
     return s.trim();
   };
 
-  // Remove qualquer cumprimento repetido no INÍCIO do texto
   const stripGreetingsStrict = (txt) => {
     if (!txt) return txt;
-    // palavras comuns de saudação em PT-BR
     const greet = /^(ol[áa]|oi|boa\s+(tarde|noite|dia)|sauda[cç][oõ]es|eai|e\s?a[ií])[\s,!.:-]*/i;
-    // remove repetidamente linhas/sentenças iniciais que sejam cumprimento
     let t = txt;
     for (let i = 0; i < 3; i++) {
       if (greet.test(t)) {
-        // corta até o primeiro fim de sentença/quebra
         t = t.replace(/^.*?([.!?\n]|$)\s*/i, '');
       }
     }
-    // marca que já cumprimentou (se tiramos algo)
     if (t.length < txt.length) greeted = true;
     return t || txt;
   };
 
   const sanitizeAnswer = (raw) => {
-    // aplica formatação e remove saudações iniciais SEMPRE
     let s = formatAnswer(raw || '');
     s = stripGreetingsStrict(s);
     return s;
   };
 
   const ask = async (question) => {
-    // usuário
     bubble('user', question);
     history.push({ role: 'user', content: question });
 
-    // IA "digitando"
     setStatus('IA está digitando…');
     const ai = bubble('ai', ' ', 'typing');
 
@@ -110,7 +97,6 @@
       ai.wrap.classList.remove('typing');
       ai.inner.textContent = '';
 
-      // renderiza sempre a versão sanitizada (sem “Olá…”) durante o stream
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
@@ -128,7 +114,6 @@
       history.push({ role: 'assistant', content: ai.inner.textContent });
       return;
     } catch {
-      // Fallback
       try {
         const r2 = await fetch('/api/ai/chat', {
           method:'POST',
@@ -166,7 +151,6 @@
     try { await ask(q); } finally { enable(true); }
   });
 
-  // Enter envia; Shift+Enter quebra linha
   $text.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();

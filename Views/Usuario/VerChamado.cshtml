@@ -1,7 +1,11 @@
 ﻿@model GestaoChamados.Web.Services.ChamadoDetalhe
 @{
-    Layout = "_LayoutUsuario"; /* mantém seu layout do usuário */
+    Layout = "_LayoutUsuario";
     ViewData["Title"] = $"Chamado #{Model.Id}";
+ 
+    var getUrl = Url.Action("Mensagens", "UsuarioChamados"); // /Usuario/Chat/Mensagens
+    var postUrl = Url.Action("Enviar", "UsuarioChamados"); // /Usuario/Chat/Enviar
+
 
     string Badge(string situacao) => (situacao ?? "").ToLower() switch {
         "aberto" => "bg-warning text-dark",
@@ -50,12 +54,6 @@
       </div>
     </div>
 
-@{
-    // Rotas certas do controller do USUÁRIO
-    var getUrl = Url.Action("Mensagens", "UsuarioChamados");  // /Usuario/Chat/Mensagens
-    var postUrl = Url.Action("Enviar", "UsuarioChamados");  // /Usuario/Chat/Enviar
-}
-
         <div class="col-12 col-lg-6">
             <div id="userChatRoot" class="card h-100">
                 <div class="card-body d-flex flex-column">
@@ -64,17 +62,15 @@
                     <div class="js-chat-mensagens border rounded p-2 mb-2"
                          style="height: 420px; overflow:auto; background:#fff;"></div>
 
-                    <form class="js-chat-form d-flex gap-2 mt-auto" action="@postUrl" method="post">
+                    <form class="js-chat-form d-flex gap-2 mt-auto"
+                          action="@postUrl" method="post">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="chamadoId" value="@Model.Id" />
-                        <input type="text"
-                               name="mensagem"
-                               class="form-control js-chat-texto"
-                               placeholder="Digite uma mensagem..."
-                               required autocomplete="off" enterkeyhint="send"
-                               onkeydown="if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); this.form.requestSubmit(); }" />
+                        <input type="text" name="mensagem" class="form-control js-chat-texto"
+                               placeholder="Digite uma mensagem..." required autocomplete="off" />
                         <button class="btn btn-dark js-chat-send" type="submit">Enviar</button>
                     </form>
+
 
                     <small class="text-muted">Este chat fica salvo junto ao chamado.</small>
                 </div>
@@ -84,83 +80,47 @@
 @section Scripts {
             <script>
                 (() => {
-                  const root = document.getElementById('userChatRoot');
-                  if (!root) { console.warn('[chat usuário] root não encontrado'); return; }
+                  const GET_URL  = '@getUrl';
+                  const POST_URL = '@postUrl';
+                  const CHAMADO_ID = @Model.Id;
 
-                  const box  = root.querySelector('.js-chat-mensagens');
-                  const form = root.querySelector('.js-chat-form');
-                  const txt  = root.querySelector('.js-chat-texto');
-                  const btn  = root.querySelector('.js-chat-send');
+                  const box = document.querySelector('.js-chat-mensagens');
+                  const form = document.querySelector('.js-chat-form');
+                  const txt  = document.querySelector('.js-chat-texto');
+                  const btn  = document.querySelector('.js-chat-send');
 
-                  // URLs
-                  let GET_URL  = '@(Url.Action("Mensagens", "UsuarioChamados") ?? "/Usuario/Chat/Mensagens")';
-                  let POST_URL = '@(Url.Action("Enviar", "UsuarioChamados") ?? "/Usuario/Chat/Enviar")';
+                  let ultimoIso = null;
 
-                  // Incremental por ID (não por data)
-                  let lastId = null;
-
-                  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => (
-                    {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]
-                  ));
-
-                  const render = (msgs) => {
-                    msgs.forEach(m => {
-                      // aceita tanto camelCase quanto PascalCase vindos do JSON
-                      const id   = m.id ?? m.Id;
-                      const tipo = (m.remetenteTipo ?? m.RemetenteTipo ?? '').toString().toLowerCase();
-                      const txto = m.mensagem ?? m.Mensagem ?? '';
-
-                      const quem = (tipo === 'usuario') ? 'Você' : 'Suporte';
-
-                      const div = document.createElement('div');
-                      div.className = 'mb-2';
-                      // Sem data na tabela; opcional: mostrar #id como referência
-                      div.innerHTML =
-                        `<div><strong>${quem}</strong> <small class="text-muted">#${id}</small></div>
-                         <div>${esc(txto)}</div>`;
-                      box.appendChild(div);
-
-                      if (typeof id === 'number' || typeof id === 'bigint') lastId = id;
-                    });
-                    box.scrollTop = box.scrollHeight;
-                  };
-
-                  const carregar = async () => {
+                  async function carregar() {
                     try {
-                      const chId = new FormData(form).get('chamadoId');
-                      const url  = new URL(GET_URL, window.location.origin);
-                      url.searchParams.set('chamadoId', chId);
-                      if (lastId != null) url.searchParams.set('desdeId', String(lastId));
-                      url.searchParams.set('_', Date.now());
+                      const url = new URL(GET_URL, window.location.origin);
+                      url.searchParams.set('chamadoId', CHAMADO_ID);
+                      if (ultimoIso) url.searchParams.set('desde', ultimoIso);
 
                       const r = await fetch(url, { credentials:'same-origin', cache:'no-store' });
-                      if (!r.ok) { console.warn('[chat usuário] GET falhou', r.status, await r.text()); return; }
-                      const data = await r.json();
+                      if (!r.ok) return;
 
-                      if (Array.isArray(data) && data.length) {
-                        render(data);
-                      } else if (lastId == null) {
-                        // Primeira carga sem nada novo: busca tudo (sem desdeId)
-                        // (útil se por algum motivo veio vazio na primeira chamada)
-                        const url2 = new URL(GET_URL, window.location.origin);
-                        url2.searchParams.set('chamadoId', chId);
-                        url2.searchParams.set('_', Date.now());
-                        const r2 = await fetch(url2, { credentials:'same-origin', cache:'no-store' });
-                        if (r2.ok) {
-                          const data2 = await r2.json();
-                          if (Array.isArray(data2) && data2.length) render(data2);
-                        }
+                      const msgs = await r.json();
+                      if (!Array.isArray(msgs) || msgs.length === 0) return;
+
+                      for (const m of msgs) {
+                        const div = document.createElement('div');
+                        div.className = 'mb-1';
+                        div.innerHTML =
+                          `<span class="badge ${m.remetenteTipo === 'usuario' ? 'bg-secondary' : 'bg-primary'} me-2">
+                             ${m.remetenteTipo}
+                           </span>
+                           <span>${escapeHtml(m.mensagem)}</span>
+                           <small class="text-muted ms-2">${new Date(m.criadoEm).toLocaleString()}</small>`;
+                        box.appendChild(div);
                       }
-                    } catch (e) {
-                      console.error('[chat usuário] GET erro', e);
-                    }
-                  };
 
-                  // Enter também via JS
-                  txt.addEventListener('keydown', (e) => {
-                    if (e.isComposing) return;
-                    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
-                  });
+                      ultimoIso = msgs[msgs.length - 1].criadoEm;
+                      box.scrollTop = box.scrollHeight;
+                    } catch (e) {
+                      console.error('[chat] GET erro', e);
+                    }
+                  }
 
                   form.addEventListener('submit', async (ev) => {
                     ev.preventDefault();
@@ -169,31 +129,28 @@
                     if (!msg) return;
 
                     txt.disabled = true; btn.disabled = true;
-                    const token = form.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
 
+                    const token = form.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
                     try {
                       const r = await fetch(POST_URL, {
                         method:'POST',
-                        body: fd,
+                        body: fd, 
                         headers:{ 'X-Requested-With':'XMLHttpRequest', 'RequestVerificationToken': token },
                         credentials:'same-origin',
                         cache:'no-store'
                       });
-                      if (!r.ok) { console.warn('[chat usuário] POST falhou', r.status, await r.text()); }
                       txt.value = '';
-                      // Após enviar, busca os novos pelo lastId
                       await carregar();
                       txt.focus();
-                    } catch (e) {
-                      console.error('[chat usuário] POST erro', e);
                     } finally {
                       txt.disabled = false; btn.disabled = false;
                     }
                   });
 
-                  // primeira carga + polling
+                  function escapeHtml(s){ return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
                   carregar();
                   setInterval(carregar, 2000);
                 })();
             </script>
-}
+            
+        }

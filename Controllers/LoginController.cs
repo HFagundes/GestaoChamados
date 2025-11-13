@@ -30,8 +30,6 @@ public class LoginController : Controller
             vm.Erro = "Usuário ou senha inválidos.";
             return View(vm);
         }
-
-        // Claims + Role = tipo (admin|funcionario|usuario)
         var claims = new List<Claim>
         {
             new Claim(ClaimTypes.Name, user.Usuario),
@@ -44,7 +42,6 @@ public class LoginController : Controller
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal,
             new AuthenticationProperties { IsPersistent = vm.LembrarMe });
 
-        // redireciona por tipo
         return user.Tipo switch
         {
             "admin" => RedirectToAction("Index", "Admin"),

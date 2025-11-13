@@ -58,7 +58,7 @@ public class OllamaClient
                 if (obj?.Message?.Content is string content && content.Length > 0)
                     delta = content;
             }
-            catch { /* ignora linhas inválidas */ }
+            catch {  }
 
             if (!string.IsNullOrEmpty(delta))
                 yield return delta;

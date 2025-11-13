@@ -21,15 +21,11 @@ namespace GestaoChamados.Web.Controllers
             _chat = chat;
             _env = env;
         }
-
-        // ====== PÁGINAS PRINCIPAIS ======
-
-        // GET /Usuario/CriarChamado
         [HttpGet("CriarChamado")]
         public IActionResult CriarChamado()
             => View("~/Views/Usuario/CriarChamado.cshtml", new CriarChamadoViewModel());
 
-        // POST /Usuario/CriarChamado
+
         [HttpPost("CriarChamado")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CriarChamado(CriarChamadoViewModel vm)
@@ -104,7 +100,6 @@ namespace GestaoChamados.Web.Controllers
             }
         }
 
-        // GET /Usuario/MeusChamados?status=Abertos|EmAndamento|Fechados
         [HttpGet("MeusChamados")]
         public async Task<IActionResult> MeusChamados([FromQuery] string? status)
         {
@@ -123,12 +118,11 @@ namespace GestaoChamados.Web.Controllers
             return View("~/Views/Usuario/MeusChamados.cshtml", itens);
         }
 
-        // GET /Usuario/Ver/{id}
         [HttpGet("Ver/{id:int}")]
         public async Task<IActionResult> Ver(int id)
         {
             var idUsuario = User.Identity?.Name ?? "";
-            var c = await _repo.ObterAsync(id, idUsuario); // mantém segurança na tela de VER
+            var c = await _repo.ObterAsync(id, idUsuario);
             if (c is null)
             {
                 TempData["Erro"] = "Chamado não encontrado.";
@@ -137,7 +131,6 @@ namespace GestaoChamados.Web.Controllers
             return View("~/Views/Usuario/VerChamado.cshtml", c);
         }
 
-        // POST /Usuario/Excluir/{id}
         [HttpPost("Excluir/{id:int}")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Excluir(int id)
@@ -168,7 +161,6 @@ namespace GestaoChamados.Web.Controllers
             return Json(msgs);
         }
 
-        // POST /Usuario/Chat/Enviar
         [HttpPost("Chat/Enviar")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Enviar([FromForm] int chamadoId, [FromForm] string mensagem)
@@ -179,7 +171,7 @@ namespace GestaoChamados.Web.Controllers
             var userId = User.Identity?.Name ?? "usuario";
             var id = await _chat.EnviarAsync(chamadoId, "usuario", userId, mensagem);
 
-            // Se o JS não interceptar (submit normal), redireciona de volta
+          
             var isAjax = string.Equals(Request.Headers["X-Requested-With"], "XMLHttpRequest",
                                        StringComparison.OrdinalIgnoreCase);
             if (!isAjax)
